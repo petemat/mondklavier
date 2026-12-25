@@ -1,0 +1,37 @@
+<div id="lib">
+<header class="hero">
+<svg viewBox="0 0 1200 560" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><defs><radialGradient id="g"><stop offset="0" stop-color="#fdf6e6"/><stop offset=".93" stop-color="#d9d0c8"/><stop offset="1" stop-color="#bdb3b2"/></radialGradient><linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17101d"/><stop offset="1" stop-color="#4a2036"/></linearGradient></defs>
+<rect width="1200" height="560" fill="url(#n)"/><circle cx="930" cy="190" r="215" fill="#fff" opacity=".04"/><circle cx="930" cy="190" r="165" fill="#fff" opacity=".05"/><circle cx="930" cy="190" r="118" fill="url(#g)"/><g fill="#c9bdb6" opacity=".55"><circle cx="895" cy="160" r="24"/><circle cx="960" cy="225" r="32"/><circle cx="975" cy="140" r="12"/><circle cx="905" cy="240" r="13"/></g>
+<path d="M620 330q90-28 190-4t170-6 220 10v230H620z" fill="#35182b"/><path d="M0 380q160-30 330-6t340-8 530 6v190H0z" fill="#1d0f1c"/></svg>
+<div class="wrap"><div class="top"><b>Mondklavier</b><button class="chip" data-conn><i></i><span>Klavier verbinden</span></button></div>
+<h1>Mondscheinsonate, Takt für Takt</h1><p>Die App hört dir zu, wartet auf den richtigen Ton und zeigt Noten, Tasten und Fingersatz.</p>
+<div class="acts"><button class="main" id="go1">Weiterüben</button><button id="goI">Anderes Stück importieren</button></div></div>
+<div class="keys" id="hk"></div></header>
+<main class="wrap"><section class="week"><div><strong id="tmin">0 min</strong>heute geübt</div><div><strong id="tstr">0</strong>Tage in Folge</div><div class="days" id="days"></div></section>
+<h2>Stücke</h2><div id="songs"></div>
+<section class="imp" id="imp"><h3>Jedes andere Stück laden</h3><p>MusicXML (.mxl, .musicxml) bringt vollständige Noten mit. MIDI (.mid) läuft mit fallenden Noten. Datei hierher ziehen oder auswählen. Sie bleibt in diesem Browser gespeichert.</p><button class="main" id="ib">Datei auswählen</button><input type="file" id="fi" accept=".mid,.midi,.mxl,.xml,.musicxml,.mei" multiple hidden><p id="im" role="status"></p></section></main>
+</div>
+<div id="play" hidden>
+<div class="bar"><button id="back" aria-label="Zurück zur Bibliothek">Stücke</button><h2 id="tt"></h2><span class="sp"></span><div class="seg" id="vw"><button data-v="sheet">Noten</button><button data-v="both">Beides</button><button data-v="fall">Tasten</button></div><button id="pb">Lernplan</button><button class="chip" data-conn><i></i><span>Klavier verbinden</span></button></div>
+<div id="map" aria-label="Takte. Klicken springt, Ziehen wählt einen Abschnitt."></div>
+<div id="stage"><div id="sheet"></div><canvas id="cv"></canvas><div id="hint" hidden></div><div id="load" hidden>Noten werden gesetzt …</div>
+<aside id="side" hidden></aside></div>
+<div class="bar"><button class="main" id="pl">Start</button><button id="rw">Von vorn</button>
+<div class="seg" id="md"><button data-v="wait">Warten</button><button data-v="tempo">Im Tempo</button><button data-v="demo">Vorspielen</button></div>
+<div class="seg" id="hd"><button data-v="L">Links</button><button data-v="B">Beide</button><button data-v="R">Rechts</button></div>
+<label class="f">Tempo <input type="range" id="tp" min="25" max="120" step="5"><output id="tpo"></output></label>
+<label class="f">Takt <input type="number" id="ra" min="1" style="width:68px"> bis <input type="number" id="rb" min="1" style="width:68px" aria-label="bis Takt"></label>
+<label class="f"><input type="checkbox" id="lp">Schleife</label><label class="f"><input type="checkbox" id="mt">Metronom</label></div>
+</div>
+<dialog id="dc"><h3>Klavier verbinden</h3><p id="cs" role="status"></p>
+<div class="way"><div><b>MIDI per Kabel oder in der iPhone-Browser-App</b><p>iPhone: FP-60 zuerst im Bluetooth-MIDI-Menü der Browser-App wählen, dann hier tippen. Computer: Kabel vom Anschluss USB COMPUTER am FP-60 in den Rechner, Klavier einschalten, dann verbinden und im Browser „Zulassen“ wählen.</p></div><button class="main" id="cu">MIDI verbinden</button></div>
+<div class="way"><div><b>Bluetooth (Chrome oder Edge am Computer, Android)</b><p>Bluetooth am FP-60 einschalten, dann hier das Klavier auswählen. Falls es schon mit einer anderen App verbunden ist, dort erst trennen.</p></div><button id="cb">Bluetooth suchen</button></div>
+<div class="way"><div><b>Mikrofon</b><p>Ohne Kabel, hört auf die erwarteten Töne. Ungenauer als MIDI: falsche Töne werden nicht gezählt, sehr tiefe Töne und dichte Akkorde manchmal überhört.</p></div><button id="cm">Mikrofon nutzen</button></div>
+<div class="set"><label>Begleitung und Vorspiel hören über<select id="so"><option value="auto">Klavier, wenn verbunden</option><option value="pc">Computer</option></select></label>
+<label>MIDI-Kanal zum Klavier<select id="sc"></select></label>
+<label>Zeitausgleich im Tempo-Modus (ms)<input type="number" id="sl" min="-300" max="500" step="5"></label>
+<label>Notennamen auf den Tasten<input type="checkbox" id="sn"></label>
+<label>Tempo nach fehlerfreiem Durchgang steigern (+5 %)<input type="checkbox" id="su"></label></div>
+<p>Ohne Klavier zum Ausprobieren: Tasten anklicken oder A W S E D F T G Z H U J K auf der Tastatur, Leertaste startet.</p>
+<button id="cx">Fertig</button></dialog>
+<dialog id="dr"></dialog>
