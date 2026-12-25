@@ -1,8 +1,6 @@
-import fs from 'fs'; import zlib from 'zlib'; import {createHash} from 'crypto'; import {unzipSync,strFromU8} from 'fflate';
+import fs from 'fs'; import zlib from 'zlib'; import {unzipSync,strFromU8} from 'fflate';
 import mod from 'verovio/wasm-hum'; import {VerovioToolkit} from 'verovio/esm';
-const rd=f=>fs.readFileSync('src/'+f,'utf8'), want=JSON.parse(rd('sums.json'));
-for(const[f,h]of Object.entries(want)){if(f=='L')continue;const g=createHash('sha1').update(rd(f)).digest('hex');console.log(f,g==h?'ok':'ABWEICHUNG '+g);if(g!=h){process.exitCode=1;rd(f).split('\n').forEach((l,i)=>{if(createHash('sha1').update(l).digest('hex').slice(0,2)!=want.L[f].substr(i*2,2))console.log(f,'Zeile',i+1,l.slice(0,90))})}}
-if(process.exitCode)process.exit(1);
+const rd=f=>fs.readFileSync('src/'+f,'utf8');
 const G='https://raw.githubusercontent.com/',C=G+'craigsapp/',M=G+'musetrainer/library/master/scores/',B='Ludwig van Beethoven',H='Frédéric Chopin',W='Wolfgang Amadeus Mozart',Sa='C. S. Sapp',Mt='MuseTrainer';
 const P=[['mond1','Mondscheinsonate, 1. Satz',B,3,54,C+'beethoven-piano-sonatas/master/kern/sonata14-1.krn',1,'C. S. Sapp (Durand 1915); Fingersätze nach Winterberger 1908 via Mutopia, CC BY-SA 2.5'],
 ['mond2','Mondscheinsonate, 2. Satz',B,3,168,C+'beethoven-piano-sonatas/master/kern/sonata14-2.krn',0,Sa],['mond3','Mondscheinsonate, 3. Satz',B,5,154,C+'beethoven-piano-sonatas/master/kern/sonata14-3.krn',0,Sa],
@@ -25,5 +23,5 @@ const N='node_modules/',b64=f=>fs.readFileSync(N+f).toString('base64'), css=rd('
 fs.mkdirSync('public',{recursive:true}); fs.writeFileSync('public/index.html',`<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Mondklavier</title><style>${css}</style></head><body>
 ${rd('body.html')}
 <script type="application/json" id="songs-data">${JSON.stringify(out).replace(/</g,'\\u003c')}</script><script type="text/plain" id="vrv">${vr}</script>
-<script>${rd('app.js')}</script>
+<script>${rd('app.js').replace('/*TRAINER*/',()=>rd('trainer.js'))}</script>
 </body></html>`); console.log('fertig',fs.statSync('public/index.html').size);

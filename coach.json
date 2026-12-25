@@ -1,0 +1,6 @@
+{"stand":"2026-12-25","lessons":[
+{"id":"c1-griffe","song":"mond1","k":"block","h":"R","bars":[1,4],"t":"Griffe statt Einzelnoten, Takt 1 bis 4","w":"Greif die drei Töne jeder Triole zusammen als Akkord. So lernt die Hand die Lagen, bevor sie einzeln spielt."},
+{"id":"c1-bass","song":"mond1","k":"spot","h":"L","bars":[1,4],"t":"Bassoktaven ruhig wechseln","w":"Nur die linke Hand: Oktaven Cis, H, A, Fis, Gis. Beweg den ganzen Arm und schau schon vor dem Wechsel zur nächsten Taste."},
+{"id":"c1-45","song":"mond1","k":"notes","h":"R","need":4,"t":"Kräftiger vierter und fünfter Finger","w":"Ab Takt 5 trägt der kleine Finger die Melodie. Diese kurze Übung macht ihn und den Ringfinger sicher.","notes":[[68,0,0.45,"R",5],[66,0.5,0.45,"R",4],[68,1,0.45,"R",5],[66,1.5,0.45,"R",4],[64,2,0.45,"R",3],[66,2.5,0.45,"R",4],[68,3,0.9,"R",5],[64,4,0.45,"R",3],[66,4.5,0.45,"R",4],[68,5,0.45,"R",5],[66,5.5,0.45,"R",4],[64,6,0.45,"R",3],[63,6.5,0.45,"R",2],[61,7,0.9,"R",1]]},
+{"id":"c1-melodie","song":"mond1","k":"voice","h":"R","need":5,"bars":[5,6],"t":"Die Melodie singt, Takt 5 und 6","w":"Spiel das lange Gis oben deutlich lauter als die Triolen darunter. Gewicht auf den kleinen Finger, der Rest bleibt leise."}
+]}
