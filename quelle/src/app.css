@@ -83,3 +83,24 @@ dialog::backdrop{background:#000a}dialog h3{font-size:30px;margin-bottom:12px}
 button,#map,canvas{touch-action:manipulation}
 @media(max-width:760px),(max-height:500px){#play .bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:6px 10px}#play .bar>*{flex:none}#play .bar h2{display:none}#play .bar .sp{display:none}#pl{min-width:92px}#map{height:24px;padding:0 10px 6px}#stage.sheet{grid-template-rows:minmax(0,1fr) 96px}#stage.sheet #hint{bottom:auto}}
 @media(max-height:500px){#stage.sheet{grid-template-rows:minmax(0,1fr) 80px}#map{height:18px;padding-bottom:4px}#play .bar{padding:4px 10px}#play button,#play select,#play input[type=number]{min-height:38px}#stage{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}#hint{top:4px;bottom:auto}.hero h1{margin-top:20px}.hero .wrap{padding-bottom:110px}.keys{height:80px}}
+
+/* Querformat am Handy: Klavier bildfüllend */
+#fab,#fop,#scrim{display:none}#probe{position:fixed;visibility:hidden;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+#play{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}.hero .wrap{padding-top:calc(22px + env(safe-area-inset-top,0px))}
+.land #play{display:block;position:relative;padding:0 var(--sr,0px) calc(env(safe-area-inset-bottom,0px)*.45) var(--sl,0px)}
+.land #stage.land{height:100%;grid-template-rows:0 minmax(0,1fr)}.land #stage.land.notes{grid-template-rows:minmax(0,43%) minmax(0,1fr)}
+.land #fab{display:flex;align-items:center;gap:8px;position:absolute;left:8px;right:112px;top:9px;z-index:3;pointer-events:none}
+.land #fab button,.land #fop{pointer-events:auto;min-height:40px;padding:0 14px;background:#2b272ee6;font-size:15px}
+.land #fpl{background:var(--ink)!important;color:#17131a;min-width:84px}.land #fno{margin-left:auto}.land #fno[aria-pressed=true]{background:var(--R);color:#08251e}
+.land #fst{font-size:14px;color:#d3cbd5;background:#131114b0;padding:3px 9px;border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.land #fop{display:block;position:absolute;top:9px;right:calc(var(--sr,0px) + 8px);z-index:9;width:98px;padding:0}
+.land .running #fst{opacity:0}.land .running #fpl{opacity:.6}.land .running #fop,.land .running #fno{opacity:.45}
+.land #stage.notes #fab{top:auto;bottom:calc(57% - 50px)}.land #stage.notes~#fop{top:calc(43% + 9px)}.land .opt #stage.notes~#fop{top:9px}
+.land #hint,.land #stage.sheet #hint{top:58px;bottom:auto;font-size:15px}.land #stage.notes #hint{top:calc(43% + 56px)}
+.land #play>.bar,.land #play>#map{display:none}
+.land .opt #scrim{display:block;position:absolute;inset:0;background:#131114f2;z-index:7}
+.land #play.opt>.bar,.land #play.opt>#map{display:flex;position:absolute;left:var(--sl,0px);right:var(--sr,0px);z-index:8}
+.land #play.opt>.bar{flex-wrap:wrap;gap:8px 10px;padding:9px 12px}.land #play.opt>.bar:first-child{top:0;right:calc(var(--sr,0px) + 108px)}.land #play.opt>.bar:first-child #vw{display:none}
+.land #play.opt>#map{top:64px;height:34px;padding:0 12px 6px}.land #play.opt>.bar:not(:first-child){top:108px}
+.land #play.opt>.bar button,.land #play.opt>.bar input[type=number]{min-height:44px}.land #play #rw{order:0}
+.land #side{z-index:10;padding-right:calc(18px + var(--sr,0px))}.land .big{font-size:46px}.land dialog{padding:16px 20px}
