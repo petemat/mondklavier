@@ -23,7 +23,7 @@
 <label class="f">Takt <input type="number" id="ra" min="1" style="width:68px"> bis <input type="number" id="rb" min="1" style="width:68px" aria-label="bis Takt"></label>
 <label class="f"><input type="checkbox" id="lp">Schleife</label><label class="f"><input type="checkbox" id="mt">Metronom</label></div>
 </div>
-<dialog id="dc"><h3>Klavier verbinden</h3><p id="cs" role="status"></p>
+<dialog id="dc"><h3>Klavier verbinden</h3><p id="cs" role="status"></p><p id="sig" style="font-weight:700;color:var(--R)"></p>
 <div class="way"><div><b>MIDI per Kabel oder in der iPhone-Browser-App</b><p>iPhone: FP-60 zuerst im Bluetooth-MIDI-Menü der Browser-App wählen, dann hier tippen. Computer: Kabel vom Anschluss USB COMPUTER am FP-60 in den Rechner, Klavier einschalten, dann verbinden und im Browser „Zulassen“ wählen.</p></div><button class="main" id="cu">MIDI verbinden</button></div>
 <div class="way"><div><b>Bluetooth (Chrome oder Edge am Computer, Android)</b><p>Bluetooth am FP-60 einschalten, dann hier das Klavier auswählen. Falls es schon mit einer anderen App verbunden ist, dort erst trennen.</p></div><button id="cb">Bluetooth suchen</button></div>
 <div class="way"><div><b>Mikrofon</b><p>Ohne Kabel, hört auf die erwarteten Töne. Ungenauer als MIDI: falsche Töne werden nicht gezählt, sehr tiefe Töne und dichte Akkorde manchmal überhört.</p></div><button id="cm">Mikrofon nutzen</button></div>
@@ -33,5 +33,5 @@
 <label>Notennamen auf den Tasten<input type="checkbox" id="sn"></label>
 <label>Tempo nach fehlerfreiem Durchgang steigern (+5 %)<input type="checkbox" id="su"></label></div>
 <p>Ohne Klavier zum Ausprobieren: Tasten anklicken oder A W S E D F T G Z H U J K auf der Tastatur, Leertaste startet.</p>
-<button id="cx">Fertig</button></dialog>
+<button id="cx">Fertig</button> <small style="color:var(--mut)">Version 2</small></dialog>
 <dialog id="dr"></dialog>

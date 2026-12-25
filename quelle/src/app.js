@@ -32,14 +32,20 @@ const io={midi:null,ins:[],out:null,ble:null,bleC:null,mic:null,pedal:false,down
 const pianoOut=()=>cfg.out=='auto'&&(io.bleC||io.out);
 function send(b,at){ if(io.bleC)bleSend(b,at); else io.out?.send(b,at&&at>performance.now()?at:undefined)}
 function onMidi(d,ts){ const s=d[0]&0xf0; if(s==0x90&&d[2])noteOn(d[1],d[2],ts,'midi'); else if(s==0x80||s==0x90)noteOff(d[1]); else if(s==0xb0&&d[1]==64)io.pedal=d[2]>=64 }
+/* Eingang: verschiedene Browser liefern Daten als Uint8Array, Array, DataView oder Objekt, teils mehrere Nachrichten am Stück */
+const bytes=d=>{ if(d==null)return []; if(d instanceof ArrayBuffer)return [...new Uint8Array(d)]; if(ArrayBuffer.isView(d))return [...new Uint8Array(d.buffer,d.byteOffset,d.byteLength)]; if(typeof d=='string')return (d.match(/[0-9a-f]{2}/gi)||[]).map(x=>parseInt(x,16)); return Array.from(d.length!=null?d:Object.values(d),Number) };
+const seen=new WeakSet; let lastSig='',lastT=0,sigN=0;
+function recv(e){ if(!e||typeof e=='object'&&seen.has(e))return; if(typeof e=='object')seen.add(e); const b=bytes(e.data??e.detail?.data??e.detail),n=performance.now(); if(!b.length||b[0]>=0xf8)return; const sig=b.join(); if(sig==lastSig&&n-lastT<4)return; lastSig=sig;lastT=n;sigN++;
+  const x=e.receivedTime||e.timeStamp,t=x&&Math.abs(n-x)<400?x:n; let st=0; for(let i=0;i<b.length;){ if(b[i]>=0x80){st=b[i++]; if(st>=0xf0){ if(st<0xf8)while(i<b.length&&b[i]<0x80)i++; st=0; continue }} if(!st){i++;continue} const l=(st&0xe0)==0xc0?1:2; if(i+l>b.length)break; onMidi([st,b[i],l==2?b[i+1]:0],t); i+=l } diag(b) }
+function diag(b){ const e=$('sig'); if(!e)return; const on=b&&(b[0]&0xf0)==0x90&&b[2]; e.textContent=b?`Signal ${sigN}: ${on?NN[b[1]%12]+(Math.floor(b[1]/12)-1)+' gedrückt':'empfangen'} (${b.slice(0,6).join(' ')})`:io.ins.length?'Noch kein Tastensignal empfangen. Eingänge: '+io.ins.map(i=>i.name||'ohne Name').join(', '):'' }
 const rank=n=>/fp-?\s?\d|roland|digital piano/i.test(n)?0:/through|iac|virtual|gs wavetable/i.test(n)?2:1;
-const ports=m=>{const r=[];m?.forEach?.(p=>r.push(p));return r}; let scanning=false;
+const ports=m=>{const r=[];m?.forEach?.(p=>r.push(p));return r}; let scanning=false; const hooked=new WeakSet;
 function scan(){ if(scanning||!io.midi)return; scanning=true; try{scan2()}finally{scanning=false} }
 function scan2(){ const ins=ports(io.midi.inputs).filter(i=>i.state!='disconnected'&&rank(i.name||'')<2).sort((a,b)=>rank(a.name)-rank(b.name));
-  for(const i of ins)if(!i._mk){i._mk=1;i.onmidimessage=e=>{const n=performance.now(),t=e.receivedTime||e.timeStamp;onMidi(e.data,t&&Math.abs(n-t)<400?t:n)}}
+  for(const i of ins)if(!hooked.has(i)){hooked.add(i);try{i.onmidimessage=recv}catch{} try{i.addEventListener?.('midimessage',recv)}catch{} try{Promise.resolve(i.open?.()).catch(()=>{})}catch{}}
   io.ins=ins; io.out=ports(io.midi.outputs).filter(o=>o.state!='disconnected'&&rank(o.name||'')<2).sort((a,b)=>rank(a.name)-rank(b.name))[0]||null; stat()}
 async function usb(quiet){ if(!navigator.requestMIDIAccess)return quiet||stat('Dieser Browser kann kein MIDI. Auf dem iPhone den Link in der App „Web MIDI Browser“ oder „MIDIWeb Browser“ öffnen, sonst Chrome oder Edge nehmen.');
-  try{ if(!io.midi){io.midi=await navigator.requestMIDIAccess();io.midi.onstatechange=scan} scan(); if(!io.ins.length&&!quiet)stat('MIDI ist an, aber noch kein Klavier gefunden. Mit Kabel: Anschluss USB COMPUTER prüfen. Auf dem iPhone: das FP-60 zuerst im Bluetooth-MIDI-Menü der Browser-App verbinden, dann hier noch einmal tippen.')}
+  try{ const m=await navigator.requestMIDIAccess(); io.midi=m; try{m.onstatechange=scan}catch{} scan(); if(!sigN)diag(); if(!io.ins.length&&!quiet)stat('MIDI ist an, aber noch kein Klavier gefunden. Mit Kabel: Anschluss USB COMPUTER prüfen. Auf dem iPhone: das FP-60 zuerst im Bluetooth-MIDI-Menü der Browser-App verbinden, dann hier noch einmal tippen.')}
   catch(e){quiet||stat('MIDI wurde vom Browser nicht freigegeben. Links neben der Adresszeile kannst du MIDI-Geräte zulassen.')}}
 const BS='03b80e5a-ede8-4b33-a751-6ce34ec4c700',BC='7772e5db-3868-4112-a1a9-f2669d106bf3';
 function parseBle(v){ const out=[];let i=1,st=0;const n=v.length; while(i<n){ if(v[i]&0x80){i++; if(i<n&&v[i]&0x80){st=v[i];i++}} if(!st)break; if(st>=0xf0){ while(i<n&&!(v[i]&0x80))i++; st=0; continue } const l=(st&0xe0)==0xc0?1:2; if(i+l>n)break; out.push([st,v[i],l==2?v[i+1]:0]);i+=l} return out}
@@ -112,13 +118,14 @@ function reset(q){ const a=qA(),b=qB(); S.pos=q??a; S.sess={ok:0,tot:0,extra:0,d
 const curBars=k=>S.sess.bars[k]??={ok:0,tot:0};
 function wanted(){ const r=new Set; if(S.mode=='wait'){for(const p of S.groups[S.gi]?.left||[])r.add(p)} else for(const g of S.groups){if(g.q>S.pos+.35*qps())break;if(g.q>S.pos-.4*qps())for(const n of g.n)if(!n.s)r.add(n.p)} return r}
 const near=p=>S.d.notes.some(n=>Math.abs(n.q-S.pos)<1.1&&(n.g&&n.p==p||n.o&&Math.abs(n.p-p)<=2));
-function noteOn(p,v,ts,src){ io.down.set(p,{v,c:'plain'}); if(src!='midi'&&src!='mic'||(src=='midi'&&cfg.out=='pc'&&cfg.thru)){synthOff(live[p]);live[p]=synthOn(p,v)}
+const hk=(p,o)=>document.querySelector(`#hk [data-p="${p}"]`)?.setAttribute('fill',o?'#5fe0c0':isB(p)?'#17131a':'#f8f5f0');
+function noteOn(p,v,ts,src){ io.down.set(p,{v,c:'plain'}); hk(p,1); if(src!='midi'&&src!='mic'||(src=='midi'&&cfg.out=='pc'&&cfg.thru)){synthOff(live[p]);live[p]=synthOn(p,v)}
   if($('dc').open||S.state!='run'||S.mode=='demo')return; S.rec.push([ts,p,v,1]); S.active=ts; const d=io.down.get(p);
   if(S.mode=='wait'){ let g=S.groups[S.gi]; if(!g)return; if(g.left.has(p)){hit(g,p,d); if(!g.left.size)advance()} else { const nx=S.groups[S.gi+1]; if(g.n.some(n=>n.p==p)||near(p))return; if(g.left.size&&g.left.size<g.n.length&&nx?.left.has(p)&&nx.q-g.q<.2){hit(nx,p,d);return} d.c='bad';g.bad++;S.sess.extra++;S.msg=[p,performance.now()] } }
   else{ if(S.ci!=null)return; const q=S.pos-(performance.now()-ts+cfg.lat)/1000*qps(),win=.26*qps(); let best,bg; for(const g of S.groups){ if(g.q>q+win)break; if(g.q<q-win)continue; for(const n of g.n)if(!n.s&&n.p==p&&(!best||Math.abs(n.q-q)<Math.abs(best.q-q))){best=n;bg=g} }
     if(best){S.sess.dev.push((q-best.q)/qps()*1000);hit(bg,p,d);curBars(barAt(bg.q)).ok++;S.sess.ok++} else if(!near(p)&&src!='mic'){d.c='bad';S.sess.extra++;curBars(barAt(q)).tot++;S.msg=[p,performance.now()]} } }
 function hit(g,p,d){ g.left.delete(p); for(const n of g.n)if(n.p==p){n.s=1;d.c=n.h} S.dirty=1 }
-function noteOff(p){ io.down.delete(p); if(live[p]){synthOff(live[p]);live[p]=null} if(S.state=='run')S.rec.push([performance.now(),p,0,0]) }
+function noteOff(p){ io.down.delete(p); hk(p,0); if(live[p]){synthOff(live[p]);live[p]=null} if(S.state=='run')S.rec.push([performance.now(),p,0,0]) }
 function advance(){ const g=S.groups[S.gi],k=curBars(barAt(g.q)); k.tot++;S.sess.tot++; if(!g.bad){k.ok++;S.sess.ok++} for(const n of S.d.notes)if(!n.pl&&!mine(n)&&n.q<=g.q+.001&&n.q>=qA()-.001)sound(n,0); S.pos=Math.max(S.pos,g.q);S.gi++; while(S.groups[S.gi]&&!S.groups[S.gi].left.size)advance(); if(S.gi>=S.groups.length)S.tail=performance.now()+700; mark() }
 /* Begleitstimme / Vorspiel */
 const offs=[]; function sound(n,at){ n.pl=true; if(io.mic&&S.mode!='demo')return; const v=n.h=='R'?66:54,vel=S.mode=='demo'?v+(n.d>=.5&&n.h=='R'?12:0):52,end=(at||performance.now())+n.d/qps()*940,ped=S.song.ped&&S.mode=='demo';
@@ -222,9 +229,9 @@ async function imp(fs){ for(const f of fs){ $('im').textContent=f.name+' wird ge
 
 /* ---------- Start ---------- */
 $('sc').innerHTML=Array.from({length:16},(_,i)=>`<option value="${i}">${i+1}</option>`).join('');
-document.querySelectorAll('[data-conn]').forEach(b=>b.onclick=()=>{ui();stat();$('dc').showModal()}); $('cu').onclick=()=>usb();$('cb').onclick=ble;$('cm').onclick=mic;$('cx').onclick=()=>$('dc').close();
+document.querySelectorAll('[data-conn]').forEach(b=>b.onclick=()=>{ui();stat();$('dc').showModal();if(!sigN)diag()}); $('cu').onclick=()=>usb();$('cb').onclick=ble;$('cm').onclick=mic;$('cx').onclick=()=>$('dc').close();
 $('so').onchange=e=>{hush();cfg.out=e.target.value;saveCfg()};$('sc').onchange=e=>{cfg.ch=+e.target.value;saveCfg()};$('sl').onchange=e=>{cfg.lat=+e.target.value||0;saveCfg()};$('sn').onchange=e=>{cfg.names=e.target.checked;saveCfg()};$('su').onchange=e=>{cfg.up=e.target.checked;saveCfg()};
-{ let h='',x=0;for(let i=0;i<52;i++)h+=`<rect x="${i*20+.7}" width="18.6" height="140" rx="2" fill="#f8f5f0"/>`;for(let i=0;i<52;i++)if([0,1,3,4,5].includes((i+5)%7))h+=`<rect x="${i*20+14}" width="12" height="88" rx="2" fill="#17131a"/>`;$('hk').innerHTML=`<svg viewBox="0 0 1040 140" preserveAspectRatio="xMidYMin slice" style="position:static">${h}</svg>` }
+{ const wp=i=>21+12*Math.floor((i+5)/7)+[0,2,4,5,7,9,11][(i+5)%7]-9; let h='',x=0;for(let i=0;i<52;i++)h+=`<rect data-p="${wp(i)}" x="${i*20+.7}" width="18.6" height="140" rx="2" fill="#f8f5f0"/>`;for(let i=0;i<52;i++)if([0,1,3,4,5].includes((i+5)%7))h+=`<rect data-p="${wp(i)+1}" x="${i*20+14}" width="12" height="88" rx="2" fill="#17131a"/>`;$('hk').innerHTML=`<svg viewBox="0 0 1040 140" preserveAspectRatio="xMidYMin slice" style="position:static">${h}</svg>` }
 S.p={bars:{},steps:{}};S.started=true;
 dbDo('readonly',s=>s.getAll()).then(r=>{own=(r||[]).reverse();lib()}).catch(()=>{}); lib();stat();
 navigator.permissions?.query({name:'midi'}).then(p=>{if(p.state=='granted')usb(true)}).catch(()=>{});
