@@ -154,3 +154,5 @@ dialog .acts{margin-top:18px}dialog .acts .q{background:none;color:var(--mut);pa
 .ios .nio{display:none!important}#fpv{white-space:nowrap}.land .running #fpv{display:none}.land .running.pv #fpv{display:block}
 .land #hint,.land #stage.sheet #hint{left:206px;right:196px}
 .land #hint:not([hidden])~#fab #fst{visibility:hidden}.spt{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr)}@media(max-width:700px){.spt{grid-template-columns:34px minmax(0,1fr)}}
+
+@media(max-width:700px){.res .pct{font-size:32px}.res{gap:8px 18px}}

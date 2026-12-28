@@ -110,11 +110,11 @@ const DC={}; async function dataOf(s){ if(s.midi)return DC[s.id]=s.gen?structure
 async function open(id){ const s=typeof id=='object'?id:[...SONGS,...own].find(x=>x.id==id); if(!s)return; if(!s.gen){cfg.last=id;saveCfg()} leave();S.an=null; stop(); $('lib').hidden=true;$('play').hidden=false;insets();$('load').hidden=false;$('load').textContent='Noten werden gesetzt …';$('side').hidden=true;$('hint').hidden=true;opts(false);$('tt').textContent=s.t; await new Promise(r=>setTimeout(r,30));
   try{ S.d=await dataOf(s);
     S.d.notes.sort((a,b)=>a.q-b.q||a.p-b.p); if(!S.d.notes.length)throw Error('keine Noten enthalten') }catch(e){$('load').textContent='Dieses Stück lässt sich nicht öffnen: '+e.message;return}
-  S.song=s;S.p=s.gen?{bars:{},steps:{}}:prog(id);S.a=0;S.b=S.d.bars.length-1;S.step=null; const nx=s.gen?null:nextStep(); let lo=108,hi=21;for(const n of S.d.notes){lo=Math.min(lo,n.p);hi=Math.max(hi,n.p)} S.lo=lo;S.hi=hi;
+  S.song=s;S.p=s.gen?{bars:{},steps:{}}:prog(id);S.a=0;S.b=S.d.bars.length-1;S.step=null; if(!s.gen)credit(); const nx=s.gen?null:nextStep(); let lo=108,hi=21;for(const n of S.d.notes){lo=Math.min(lo,n.p);hi=Math.max(hi,n.p)} S.lo=lo;S.hi=hi;
   render(); if(nx)applyStep(nx,true); else ui(),reset(); $('load').hidden=true; insets(); view(cfg.view); }
 function render(){ const sh=$('sheet'); sh.innerHTML='<div id="cur" hidden></div>'; S.el=new Map; S.w=0; if(S.rd=!(land()&&!cfg.ln),!S.rd)return; if(S.song.midi){sh.insertAdjacentHTML('beforeend','<p class="nosheet">MIDI-Dateien enthalten kein Notenbild. Mit einer MusicXML-Datei siehst du hier die Noten.</p>');return}
   vrv.then(tk=>{ const w=sh.clientWidth||1000; S.w=w; tk.setOptions(vo(Math.max(1000,w*(innerHeight<500?2.75:w<700?1.9:1.75)))); tk.loadData(S.song.xml); let h='';for(let i=1;i<=tk.getPageCount();i++)h+=tk.renderToSVG(i); sh.insertAdjacentHTML('beforeend',h); for(const n of S.d.notes)for(const i of n.ids){const e=document.getElementById(i);if(e)S.el.set(i,e)} S.byId=new Map(S.d.notes.flatMap(n=>n.ids.map(i=>[i,n]))); S.cg=-1; mark() }) }
-function reset(q){ const a=qA(),b=qB(); S.pos=q??a; S.sess={ok:0,tot:0,extra:0,dev:[],bars:{}}; S.rec=[]; S.takeStart=0;
+function reset(q){ const a=qA(),b=qB(); S.pos=q??a; S.full=S.pos<=a+.01; S.sess={ok:0,tot:0,extra:0,dev:[],bars:{}}; S.rec=[]; S.takeStart=0;
   const g=[]; for(const n of S.d.notes){ n.s=0;n.pl=false; if(n.q<a-1e-4||n.q>=b-1e-4)continue; if(n.q<S.pos-1e-4){n.s=9;n.pl=true;continue} if(mine(n)){ const l=g.at(-1); if(l&&Math.abs(l.q-n.q)<.02)l.n.push(n); else g.push({q:n.q,n:[n],left:null,bad:0})} }
   for(const x of g)x.left=new Set(x.n.map(n=>n.p)); S.groups=g;S.gi=0;S.ci=null;S.beat=Math.ceil((S.pos-1e-4)/S.d.beat); mark(); }
 const curBars=k=>S.sess.bars[k]??={ok:0,tot:0};
@@ -143,7 +143,7 @@ function finish(){ const ss=S.sess; for(const g of S.groups)if(S.mode=='tempo')f
   if(S.mode=='demo'){stop();hush();if($('lp').checked){reset(qA());start()}else{S.pos=qA();reset();ui()}return}
   if(S.free){S.lastRec=S.rec;stop();S.pos=qA();reset();ui();dlg('<h3>Schön gespielt</h3><p>Ohne Wertung, einfach Musik.</p>',[['free','Noch einmal',1],['hear','Aufnahme anhören'],['lib','Zur Startseite']]);return}
   const acc=S.mode=='wait'?ss.ok/(ss.tot||1):ss.ok/((ss.tot+ss.extra)||1); if(!S.rg&&!S.song.gen)for(const[k,b]of Object.entries(ss.bars)){const v=b.tot?Math.min(1,b.ok/b.tot):0,o=S.p.bars[k],w=S.mode=='tempo'?1:.7;S.p.bars[k]=+(o==null?v*w*.6:o*.55+v*w*.45).toFixed(3)}
-  let done=false; if(S.step&&acc>=.9&&S.started){S.p.steps[S.step.k]=1;done=true} if(!S.song.gen)save('p.'+S.song.id,S.p); S.lastRec=S.rec; stop(); map(); plan();
+  let done=false; if(acc>=.9&&S.full){const w=S.step||planStep();if(w){S.p.steps[w.k]=1;below();done=true}} if(S.wk&&acc>=.9){S.wk=0;$('lp').checked=false} if(!S.song.gen)save('p.'+S.song.id,S.p); S.lastRec=S.rec; stop(); map(); plan();
   if($('lp').checked&&!done&&!S.les&&!S.ses){ if(cfg.up&&acc>=.98&&S.mode=='tempo'&&S.pct<120){S.pct+=5} flash(Math.round(acc*100)+' % richtig'); {const A=after(acc);if(A.found.length)flash2('Trainer: neue Lektion „'+A.found[0].t+'“')} reset(qA()); setTimeout(()=>{if(S.state=='stop'&&!$('dr').open)start()},900); ui(); return }
   result(acc,done); S.pos=qA();reset();ui() }
 function replay(b){ const r=S.lastRec||[]; if(!r.length){b.textContent='Nichts aufgenommen';return} audio(); const t0=r[0][0],n0=performance.now()+100,on={}; for(const[t,p,v,o]of r)setTimeout(()=>{ if(!$('dr').open)return; if(pianoOut())send([(o?0x90:0x80)|cfg.ch,p,v]); else if(o)on[p]=synthOn(p,v); else synthOff(on[p]) },t-t0+100) }
@@ -151,9 +151,15 @@ let ft; function flash(t){ $('hint').textContent=t;$('hint').hidden=false;clearT
 
 /* ---------- Lernplan ---------- */
 const stepsOf=()=>sections().flatMap((s,i)=>STEPS.map((x,j)=>({k:i+'.'+j,a:s.a,b:s.b,h:x[0],m:x[1],p:x[2],t:x[3],i,j}))); 
+/* passt der freie Durchgang zu einem Schritt im Lernplan, zählt er dafür */
+function planStep(){ if(S.les||S.ses||S.rg||S.free||S.song.gen)return null; const m=stepsOf().filter(x=>x.a==S.a&&x.b==S.b&&x.h==S.hand&&x.m==S.mode&&(x.m=='wait'||S.pct>=x.p)); return m.find(x=>!S.p.steps[x.k])||m.at(-1) }
+/* beide Hände zusammen geschafft: die leichteren Schritte davor gelten mit */
+function below(){ for(const k of Object.keys(S.p.steps)){const[i,j]=k.split('.');if(+j>=2)for(let x=0;x<+j;x++)S.p.steps[i+'.'+x]=1} }
+/* frühere Durchgänge nachträglich anrechnen */
+function credit(){ const rs=T.runs.filter(r=>r.s==S.song.id&&r.acc>=.9); let n=0; if(rs.length)for(const x of stepsOf()){ if(S.p.steps[x.k])continue; const a=S.d.bars[x.a].q,b=S.d.bars[x.b+1]?.q??S.d.end; if(rs.some(r=>r.h==x.h&&r.m==x.m&&Math.abs(r.a-a)<.05&&Math.abs(r.b-b)<.05&&(r.m=='wait'||r.p>=x.p))){S.p.steps[x.k]=1;n++} } below(); if(n)save('p.'+S.song.id,S.p) }
 function nextStep(){ return stepsOf().find(x=>!S.p.steps[x.k]&&hasHand(x)) }
 const hasHand=x=>{const lo=S.d.bars[x.a].q,hi=S.d.bars[x.b+1]?.q??S.d.end;const f=S.d.notes.filter(n=>n.q>=lo&&n.q<hi&&!n.g);return x.h=='B'?f.length:f.some(n=>n.h==x.h)};
-function applyStep(x,quiet){ stop();leave();S.step=x;S.a=x.a;S.b=x.b;S.hand=x.h;S.mode=x.m;S.pct=x.p;S.started=true;reset(qA());ui();plan();if(!quiet)$('side').hidden=true;const t=sections()[x.i].t;if(t)flash2(t) }
+function applyStep(x,quiet){ stop();leave();S.wk=0;$('lp').checked=false;S.step=x;S.a=x.a;S.b=x.b;S.hand=x.h;S.mode=x.m;S.pct=x.p;S.started=true;reset(qA());ui();plan();if(!quiet)$('side').hidden=true;const t=sections()[x.i].t;if(t)flash2(t) }
 function flash2(t){flash(t);clearTimeout(ft);ft=setTimeout(()=>$('hint').hidden=true,9000)}
 function plan(){ if($('side').hidden||$('side').dataset.k=='t')return; const nx=nextStep(),done=Object.keys(S.p.steps).length,all=stepsOf().filter(hasHand).length;
   $('side').innerHTML=`<div class="top"><h3>Lernplan</h3><button id="sx">Schließen</button></div><p>${done} von ${all} Schritten geschafft. Ein Schritt zählt ab 90 % richtigen Tönen.</p>${nx?`<button class="main" data-k="${nx.k}">Weiter mit Takt ${nx.a+1}–${nx.b+1}, ${nx.t}</button>`:'<p>Alles geschafft. Jetzt das ganze Stück im Tempo.</p>'} <button id="sw">Ganzes Stück</button><ol>${sections().map((s,i)=>`<li><b>Takt ${s.a+1}–${s.b+1}</b>${s.t?`<p>${s.t}</p>`:''}<div class="st">${STEPS.map((x,j)=>{const k=i+'.'+j,o={a:s.a,b:s.b,h:x[0]};return hasHand(o)?`<button data-k="${k}" class="${S.p.steps[k]?'ok':nx?.k==k?'nx':''}">${x[3]}</button>`:''}).join('')}</div></li>`).join('')}</ol><p style="color:var(--mut);font-size:14px">Noten: ${esc(S.song.q||'eigene Datei')}</p>` }
